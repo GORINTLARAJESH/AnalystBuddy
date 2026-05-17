@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Register - AnalystBuddy</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial;
+        }
+
+        body{
+
+            background:#020617;
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            color:white;
+        }
+
+        .register-box{
+
+            width:420px;
+            background:linear-gradient(135deg,#0f172a,#1e293b);
+            padding:40px;
+            border-radius:24px;
+            border:1px solid rgba(255,255,255,0.1);
+            box-shadow:0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        h1{
+
+            margin-bottom:30px;
+            color:#38bdf8;
+            text-align:center;
+        }
+
+        input{
+
+            width:100%;
+            padding:16px;
+            margin-bottom:20px;
+            border:none;
+            border-radius:12px;
+            background:#020617;
+            color:white;
+            font-size:16px;
+        }
+
+        button{
+
+            width:100%;
+            padding:16px;
+            border:none;
+            border-radius:12px;
+            background:#38bdf8;
+            color:black;
+            font-size:18px;
+            font-weight:bold;
+            cursor:pointer;
+        }
+
+        .login-link{
+
+            margin-top:20px;
+            text-align:center;
+        }
+
+        a{
+
+            color:#38bdf8;
+            text-decoration:none;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="register-box">
+
+        <h1>Create Account</h1>
+
+        <form method="POST">
+
+            <input
+                type="text"
+                name="username"
+                placeholder="Enter Username"
+                required
+            >
+
+            <input
+                type="email"
+                name="email"
+                placeholder="Enter Email"
+                required
+            >
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Enter Password"
+                required
+            >
+
+            <button type="submit">
+                Register
+            </button>
+
+        </form>
+
+        <div class="login-link">
+
+            Already have an account?
+
+            <a href="/login">
+                Login
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>
