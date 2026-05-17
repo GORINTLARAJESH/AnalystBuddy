@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Upload Dataset</title>
+
+    <link rel="icon" href="/static/LOGO.png" type="image/png">
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, Helvetica, sans-serif;
+        }
+
+        body{
+            min-height:100vh;
+            background:linear-gradient(135deg,#020617,#0f172a,#111827);
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            padding:30px;
+            color:white;
+        }
+
+        .upload-container{
+            width:100%;
+            max-width:900px;
+            background:rgba(255,255,255,0.05);
+            border:1px solid rgba(255,255,255,0.08);
+            backdrop-filter:blur(14px);
+            border-radius:30px;
+            padding:60px;
+            text-align:center;
+            box-shadow:0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .logo{
+            width:90px;
+            margin-bottom:20px;
+            border-radius:20px;
+            box-shadow:0 0 30px rgba(56,189,248,0.4);
+        }
+
+        h1{
+            font-size:56px;
+            margin-bottom:20px;
+            font-weight:800;
+        }
+
+        .highlight{
+            color:#38bdf8;
+        }
+
+        .subtitle{
+            font-size:20px;
+            color:#cbd5e1;
+            line-height:1.7;
+            margin-bottom:45px;
+        }
+
+        .upload-box{
+            border:2px dashed rgba(56,189,248,0.5);
+            border-radius:24px;
+            padding:60px 40px;
+            background:rgba(255,255,255,0.03);
+            transition:0.3s;
+        }
+
+        .upload-box:hover{
+            background:rgba(56,189,248,0.05);
+            transform:translateY(-4px);
+        }
+
+        .upload-icon{
+            font-size:70px;
+            margin-bottom:20px;
+        }
+
+        .upload-text{
+            font-size:26px;
+            font-weight:bold;
+            margin-bottom:15px;
+        }
+
+        .upload-subtext{
+            color:#94a3b8;
+            margin-bottom:30px;
+            font-size:18px;
+        }
+
+        input[type="file"]{
+            display:none;
+        }
+
+        .custom-file-upload{
+            display:inline-block;
+            padding:18px 35px;
+            background:#38bdf8;
+            color:#0f172a;
+            border-radius:14px;
+            cursor:pointer;
+            font-size:18px;
+            font-weight:bold;
+            transition:0.3s;
+            margin-bottom:25px;
+        }
+
+        .custom-file-upload:hover{
+            background:#0ea5e9;
+            transform:translateY(-3px);
+            box-shadow:0 10px 25px rgba(56,189,248,0.4);
+        }
+
+        .file-name{
+            color:#cbd5e1;
+            margin-bottom:30px;
+            font-size:16px;
+        }
+
+        .analyze-btn{
+            width:100%;
+            padding:20px;
+            border:none;
+            border-radius:16px;
+            background:#38bdf8;
+            color:#0f172a;
+            font-size:22px;
+            font-weight:bold;
+            cursor:pointer;
+            transition:0.3s;
+        }
+
+        .analyze-btn:hover{
+            background:#0ea5e9;
+            transform:translateY(-3px);
+            box-shadow:0 10px 25px rgba(56,189,248,0.4);
+        }
+
+        @media(max-width:768px){
+
+            .upload-container{
+                padding:35px;
+            }
+
+            h1{
+                font-size:38px;
+            }
+
+            .subtitle{
+                font-size:16px;
+            }
+
+            .upload-box{
+                padding:40px 20px;
+            }
+
+            .upload-text{
+                font-size:22px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="upload-container">
+
+        <img src="/static/LOGO.png" class="logo">
+
+        <h1>
+            Upload Your <span class="highlight">Dataset</span>
+        </h1>
+
+        <p class="subtitle">
+
+            Upload CSV datasets and let AnalystBuddy generate
+            instant analytics insights, summaries, and visualizations.
+
+        </p>
+
+        <form action="/analyze" method="POST" enctype="multipart/form-data">
+
+            <div class="upload-box">
+
+                <div class="upload-icon">
+                    📊
+                </div>
+
+                <div class="upload-text">
+                    Drag & Drop Your Dataset Here
+                </div>
+
+                <div class="upload-subtext">
+                    Supported Format: .CSV, .XLSX, .XLS
+                </div>
+
+                <label for="file-upload" class="custom-file-upload">
+                    Choose Dataset
+                </label>
+
+                <input id="file-upload" type="file" name="dataset" accept=".csv, .xlsx, .xls" required>
+
+                <div class="file-name" id="file-name">
+                    No file selected
+                </div>
+
+                <button type="submit" class="analyze-btn">
+                    Analyze Dataset
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <script>
+
+        const fileInput = document.getElementById("file-upload");
+        const fileName = document.getElementById("file-name");
+
+        fileInput.addEventListener("change", function(){
+
+            if(fileInput.files.length > 0){
+                fileName.textContent = fileInput.files[0].name;
+            }
+            else{
+                fileName.textContent = "No file selected";
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>

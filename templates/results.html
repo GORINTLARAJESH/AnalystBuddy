@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AnalystBuddy Dashboard</title>
+
+    <link rel="icon"
+          href="/static/LOGO.png">
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial,sans-serif;
+        }
+
+        body{
+
+            background:
+            linear-gradient(
+                135deg,
+                #020617,
+                #0f172a,
+                #111827
+            );
+
+            color:white;
+            scroll-behavior: smooth;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar{
+
+            position:fixed;
+
+            top:0;
+            left:0;
+
+            width:240px;
+
+            height:100vh;
+
+            background:#0f172a;
+
+            padding:30px 20px;
+
+            border-right:
+            1px solid rgba(255,255,255,0.05);
+
+            z-index:1000;
+        }
+
+        .sidebar h2{
+
+            color:#38bdf8;
+
+            margin-bottom:40px;
+
+            font-size:30px;
+        }
+
+        .sidebar a{
+
+            display:block;
+
+            color:#cbd5e1;
+
+            text-decoration:none;
+
+            margin-bottom:18px;
+
+            padding:14px 16px;
+
+            border-radius:14px;
+
+            transition:0.3s;
+        }
+
+        .sidebar a:hover{
+
+            background:#1e293b;
+
+            color:#38bdf8;
+        }
+
+        /* MAIN */
+
+        .main-content{
+
+            margin-left:260px;
+
+            padding:35px;
+        }
+
+        .header{
+
+            display:flex;
+
+            align-items:center;
+
+            gap:20px;
+
+            margin-bottom:40px;
+        }
+
+        .header img{
+
+            width:80px;
+
+            border-radius:18px;
+
+            box-shadow:
+            0 0 25px rgba(56,189,248,0.4);
+        }
+
+        .header h1{
+
+            font-size:52px;
+
+            font-weight:800;
+        }
+
+        .highlight{
+
+            color:#38bdf8;
+        }
+
+        /* KPI */
+
+        .kpi-grid{
+
+            display:grid;
+
+            grid-template-columns:
+            repeat(auto-fit,minmax(220px,1fr));
+
+            gap:25px;
+
+            margin-bottom:40px;
+        }
+
+        .kpi-card{
+
+            background:
+            rgba(255,255,255,0.05);
+
+            border:
+            1px solid rgba(255,255,255,0.08);
+
+            border-radius:22px;
+
+            padding:28px;
+
+            backdrop-filter:blur(12px);
+
+            transition:0.3s;
+        }
+
+        .kpi-card:hover{
+
+            transform:translateY(-5px);
+
+            box-shadow:
+            0 10px 30px rgba(56,189,248,0.15);
+        }
+
+        .kpi-card h3{
+
+            color:#94a3b8;
+
+            margin-bottom:14px;
+        }
+
+        .kpi-card h1{
+
+            color:#38bdf8;
+
+            font-size:38px;
+        }
+
+        /* SECTION */
+
+        .section{
+
+            background:
+            rgba(255,255,255,0.05);
+
+            border:
+            1px solid rgba(255,255,255,0.08);
+
+            border-radius:24px;
+
+            padding:30px;
+
+            margin-bottom:35px;
+        }
+
+        .section h2{
+
+            color:#38bdf8;
+
+            margin-bottom:25px;
+
+            font-size:36px;
+        }
+
+        /* COLUMN BADGES */
+
+        .columns{
+
+            display:flex;
+
+            flex-wrap:wrap;
+
+            gap:15px;
+        }
+
+        .column-badge{
+
+            padding:12px 18px;
+
+            border-radius:14px;
+
+            background:
+            rgba(56,189,248,0.12);
+
+            border:
+            1px solid rgba(56,189,248,0.25);
+
+            color:#38bdf8;
+        }
+
+        /* TABLE */
+
+        .table-container{
+
+            overflow:auto;
+        }
+
+        table{
+
+            width:100%;
+
+            border-collapse:collapse;
+        }
+
+        th{
+
+            background:#38bdf8;
+
+            color:#00111f;
+
+            padding:16px;
+
+            text-align:left;
+        }
+
+        td{
+
+            padding:14px;
+
+            border-bottom:
+            1px solid rgba(255,255,255,0.05);
+        }
+
+        tr:hover{
+
+            background:
+            rgba(255,255,255,0.03);
+        }
+
+        /* FILTER + VISUALIZATION */
+
+        .visualization-controls{
+
+            background:
+            rgba(255,255,255,0.05);
+
+            border:
+            1px solid rgba(255,255,255,0.08);
+
+            border-radius:24px;
+
+            padding:30px;
+
+            margin-bottom:35px;
+        }
+
+        .visualization-controls h2{
+
+            color:#38bdf8;
+
+            margin-bottom:25px;
+
+            font-size:38px;
+        }
+
+        .filter-grid{
+
+            display:grid;
+
+            grid-template-columns:
+            repeat(auto-fit,minmax(250px,1fr));
+
+            gap:25px;
+        }
+
+        .filter-box{
+
+            display:flex;
+
+            flex-direction:column;
+        }
+
+        .filter-box label{
+
+            margin-bottom:10px;
+
+            font-weight:600;
+        }
+
+        .filter-input,
+        .chart-select{
+
+            background:#0f172a;
+
+            border:
+            1px solid rgba(255,255,255,0.08);
+
+            color:white;
+
+            padding:14px;
+
+            border-radius:14px;
+
+            font-size:15px;
+        }
+
+        .filter-input:focus,
+        .chart-select:focus{
+
+            outline:none;
+
+            border-color:#38bdf8;
+
+            box-shadow:
+            0 0 12px rgba(56,189,248,0.25);
+        }
+
+        .button-group{
+
+            margin-top:30px;
+
+            display:flex;
+
+            gap:20px;
+
+            flex-wrap:wrap;
+        }
+
+        .btn{
+
+            background:
+            linear-gradient(
+                135deg,
+                #38bdf8,
+                #0ea5e9
+            );
+
+            color:black;
+
+            border:none;
+
+            padding:14px 28px;
+
+            border-radius:14px;
+
+            font-size:16px;
+
+            font-weight:bold;
+
+            cursor:pointer;
+
+            transition:0.3s;
+        }
+
+        .btn:hover{
+
+            transform:translateY(-3px);
+
+            box-shadow:
+            0 8px 25px rgba(56,189,248,0.25);
+        }
+
+        .danger-btn{
+
+            background:
+            linear-gradient(
+                135deg,
+                #ef4444,
+                #dc2626
+            );
+
+            color:white;
+        }
+
+        /* CHART */
+
+        .graph-container{
+
+            background:
+            rgba(255,255,255,0.05);
+
+            border-radius:24px;
+
+            padding:25px;
+
+            margin-bottom:30px;
+
+            overflow:auto;
+        }
+
+        /* INSIGHT */
+
+        .insight-box{
+
+            background:
+            rgba(56,189,248,0.08);
+
+            border:
+            1px solid rgba(56,189,248,0.2);
+
+            border-radius:18px;
+
+            padding:22px;
+
+            margin-top:20px;
+        }
+
+        .insight-box h3{
+
+            color:#38bdf8;
+
+            margin-bottom:10px;
+        }
+
+        .insight-box p{
+
+            color:#cbd5e1;
+
+            line-height:1.7;
+        }
+
+        /* MOBILE */
+
+        @media(max-width:768px){
+
+            .sidebar{
+
+                position:relative;
+
+                width:100%;
+
+                height:auto;
+            }
+
+            .main-content{
+
+                margin-left:0;
+
+                padding:20px;
+            }
+
+            .header{
+
+                flex-direction:column;
+
+                align-items:flex-start;
+            }
+
+            .header h1{
+
+                font-size:36px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <div class="sidebar">
+
+        <h2>AnalystBuddy</h2>
+
+        <a href="#Dashboard">Dashboard</a>
+
+        <a href="#KPIs">KPIs</a>
+
+        <a href="#Charts">Charts</a>
+
+        <a href="#Filters">Filters</a>
+
+        <a href="#Insights">Insights</a>
+
+    </div>
+
+    <!-- MAIN -->
+
+    <div class="main-content" id="Dashboard">
+
+        <!-- HEADER -->
+
+        <div class="header">
+
+            <img src="/static/LOGO.png">
+
+            <h1>
+
+                AnalystBuddy
+
+                <span class="highlight">
+
+                    Dataset Dashboard
+
+                </span>
+
+            </h1>
+
+        </div>
+
+        <!-- KPI GRID -->
+
+        <div class="kpi-grid" id="KPIs">
+
+            <div class="kpi-card">
+
+                <h3>Total Rows</h3>
+
+                <h1>{{ rows }}</h1>
+
+            </div>
+
+            <div class="kpi-card">
+
+                <h3>Total Columns</h3>
+
+                <h1>{{ cols }}</h1>
+
+            </div>
+
+            <div class="kpi-card">
+
+                <h3>Missing Values</h3>
+
+                <h1>{{ missing }}</h1>
+
+            </div>
+
+            <div class="kpi-card">
+
+                <h3>Duplicate Rows</h3>
+
+                <h1>{{ duplicate_rows }}</h1>
+
+            </div>
+
+            <div class="kpi-card">
+
+                <h3>Numeric Columns</h3>
+
+                <h1>{{ numeric_columns }}</h1>
+
+            </div>
+
+            <div class="kpi-card">
+
+                <h3>Dataset Size</h3>
+
+                <h1>{{ dataset_size }} KB</h1>
+
+            </div>
+    
+        </div>
+
+        <!-- COLUMN NAMES -->
+
+        <div class="section">
+
+            <h2>Column Names</h2>
+
+            <div class="columns">
+
+                {% for col in columns %}
+
+                <div class="column-badge">
+
+                    {{ col }}
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <!-- DATA PREVIEW -->
+
+        <div class="section">
+
+            <h2>Dataset Preview</h2>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            {% for col in columns %}
+
+                            <th>{{ col }}</th>
+
+                            {% endfor %}
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in preview_data %}
+
+                        <tr>
+
+                            {% for col in columns %}
+
+                            <td>{{ row[col] }}</td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <!-- FILTER SECTION -->
+
+        <section class="visualization-controls" id="Filters">
+
+            <h2>Dashboard Filters</h2>
+
+            <form action="/filter"
+                  method="POST">
+
+                <input type="hidden"
+                       name="filename"
+                       value="{{ filename }}">
+
+                <div class="filter-grid">
+
+                    {% for col in columns[:8] %}
+
+                    <div class="filter-box">
+
+                        <label>{{ col }}</label>
+
+                        <input
+                            type="text"
+                            name="{{ col }}"
+                            class="filter-input"
+                            placeholder="Filter {{ col }}"
+                        >
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="button-group">
+
+                    <button
+                        type="submit"
+                        class="btn">
+
+                        Apply Smart Filters
+
+                    </button>
+
+                    <a href="/download_filtered/{{ filename }}"
+                    class="btn"
+                    style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">
+
+                        Download Filtered Data
+
+                    </a>
+
+                </div>
+
+            </form>
+
+            <form action="/reset"
+                  method="POST">
+
+                <input type="hidden"
+                       name="filename"
+                       value="{{ filename }}">
+
+                <div class="button-group">
+
+                    <button
+                        type="submit"
+                        class="btn danger-btn">
+
+                        Clear Filters
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- VISUALIZATION -->
+
+        <section class="visualization-controls" id="Charts">
+
+            <h2>Create Visualization</h2>
+
+            <form action="/visualize"
+                  method="POST">
+
+                <input type="hidden"
+                       name="filename"
+                       value="{{ filename }}">
+
+                <div class="filter-grid">
+
+                    <div class="filter-box">
+
+                        <label>Choose Chart Type</label>
+
+                        <select
+                            name="chart_type"
+                            class="chart-select">
+
+                            <option value="histogram">Histogram</option>
+
+                            <option value="bar">Bar Chart</option>
+
+                            <option value="line">Line Chart</option>
+
+                            <option value="scatter">Scatter Plot</option>
+
+                            <option value="pie">Pie Chart</option>
+
+                            <option value="box">Box Plot</option>
+
+                            <option value="area">Area Chart</option>
+
+                            <option value="violin">Violin Plot</option>
+
+                            <option value="heatmap">Heatmap</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="filter-box">
+
+                        <label>Select Column</label>
+
+                        <select
+                            name="column"
+                            class="chart-select">
+
+                            {% for col in columns %}
+
+                            <option value="{{ col }}">
+
+                                {{ col }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <div class="button-group">
+
+                    <button
+                        type="submit"
+                        class="btn">
+
+                        Generate Chart
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- GRAPH -->
+
+        {% if graph_html != "none" %}
+
+        <div class="graph-container">
+
+            {{ graph_html | safe }}
+
+        </div>
+
+        {% endif %}
+
+        <!-- INSIGHT -->
+
+        {% if insight_message %}
+
+        <div class="insight-box" id="Insights">
+
+            <h3>AI Insight</h3>
+
+            <p>{{ insight_message }}</p>
+
+        </div>
+
+        {% endif %}
+
+        <br>
+
+        <a href="/upload"
+           class="btn"
+           style="text-decoration:none;display:inline-block;">
+
+           Upload Another Dataset
+
+        </a>
+
+    </div>
+
+</body>
+
+</html>
