@@ -292,430 +292,204 @@ def filter_data():
 @login_required
 def visualize():
 
+    filename = request.form.get("filename")
+
+    chart_type = request.form.get("chart_type")
+
+    selected_columns = request.form.getlist("selected_columns")
+
+    filepath = os.path.join("uploads", filename)
+
+    df = pd.read_csv(filepath)
+
+    insight_message = ""
+
     try:
 
-        filename = request.form["filename"]
-
-        chart_type = request.form["chart_type"]
-
-        column = request.form["column"]
-
-        filepath = os.path.join(
-            app.config["UPLOAD_FOLDER"],
-            filename
-        )
-
-        # READ FILE
-
-        if filename.endswith(".csv"):
-
-            df = pd.read_csv(filepath)
-
-        else:
-
-            df = pd.read_excel(filepath)
-
-        # LIMIT HUGE DATASETS
-
-        if len(df) > 3000:
-
-            df = df.sample(3000)
-
-        insight_message = ""
-
-        fig = None
-
-        # ------------------------------------------------
         # HISTOGRAM
-        # ------------------------------------------------
 
         if chart_type == "histogram":
 
             fig = px.histogram(
-
                 df,
-
-                x=column,
-
-                nbins=30,
-
-                marginal="box",
-
-                color_discrete_sequence=["#38bdf8"]
-
-            )
-
-            fig.update_xaxes(
-                title_text=column
-            )
-
-            fig.update_yaxes(
-                title_text="Frequency"
+                x=selected_columns[0],
+                template="plotly_dark"
             )
 
             insight_message = (
-                f"Histogram shows frequency distribution "
-                f"of '{column}'."
+                f"Histogram shows distribution of "
+                f"{selected_columns[0]}"
             )
 
-        # ------------------------------------------------
         # BAR CHART
-        # ------------------------------------------------
 
         elif chart_type == "bar":
 
-            value_counts = (
-                df[column]
-                .astype(str)
-                .value_counts()
-                .head(15)
-            )
-
             fig = px.bar(
-
-                x=value_counts.index,
-
-                y=value_counts.values,
-
-                color=value_counts.values,
-
-                color_continuous_scale="Blues"
-
-            )
-
-            fig.update_xaxes(
-                title_text=column
-            )
-
-            fig.update_yaxes(
-                title_text="Count"
+                df,
+                x=selected_columns[0],
+                y=selected_columns[1],
+                template="plotly_dark"
             )
 
             insight_message = (
-                f"Bar chart compares top values in '{column}'."
+                f"Bar chart comparing "
+                f"{selected_columns[0]} and "
+                f"{selected_columns[1]}"
             )
 
-        # ------------------------------------------------
         # LINE CHART
-        # ------------------------------------------------
 
         elif chart_type == "line":
 
-            if pd.api.types.is_numeric_dtype(df[column]):
+            fig = px.line(
+                df,
+                y=selected_columns,
+                template="plotly_dark"
+            )
 
-                limited_df = df[[column]].dropna().head(50)
+            insight_message = (
+                f"Line chart created using "
+                f"multiple columns."
+            )
 
-                fig = px.line(
-
-                    limited_df,
-
-                    y=column,
-
-                    markers=True,
-
-                    title=f"Trend of {column}"
-
-                )
-
-                fig.update_xaxes(
-                    title_text="Index"
-                )
-
-                fig.update_yaxes(
-                    title_text=column
-                )
-
-                insight_message = (
-                    f"Line chart shows clean trend analysis "
-                    f"for '{column}'."
-                )
-
-            else:
-
-                return (
-                    "Line chart requires numeric column."
-                )
-
-        # ------------------------------------------------
-        # SCATTER PLOT
-        # ------------------------------------------------
+        # SCATTER
 
         elif chart_type == "scatter":
 
-            numeric_cols = df.select_dtypes(
-                include="number"
-            ).columns
+            if len(selected_columns) < 2:
 
-            if len(numeric_cols) >= 2:
+                return "Scatter plot requires 2 columns"
 
-                fig = px.scatter(
+            fig = px.scatter(
+                df,
+                x=selected_columns[0],
+                y=selected_columns[1],
+                template="plotly_dark"
+            )
 
-                    df,
+            insight_message = (
+                f"Scatter plot showing relationship between "
+                f"{selected_columns[0]} and "
+                f"{selected_columns[1]}"
+            )
 
-                    x=numeric_cols[0],
-
-                    y=numeric_cols[1],
-
-                    color=numeric_cols[1]
-
-                )
-
-                fig.update_xaxes(
-                    title_text=numeric_cols[0]
-                )
-
-                fig.update_yaxes(
-                    title_text=numeric_cols[1]
-                )
-
-                insight_message = (
-                    "Scatter plot shows relationship "
-                    "between numeric columns."
-                )
-
-            else:
-
-                return (
-                    "Scatter plot requires at least "
-                    "2 numeric columns."
-                )
-
-        # ------------------------------------------------
         # PIE CHART
-        # ------------------------------------------------
 
         elif chart_type == "pie":
 
             value_counts = (
-                df[column]
-                .astype(str)
+                df[selected_columns[0]]
                 .value_counts()
-                .head(5)
+                .reset_index()
             )
 
+            value_counts.columns = ["Category", "Count"]
+
             fig = px.pie(
-
-                values=value_counts.values,
-
-                names=value_counts.index
-
+                value_counts,
+                names="Category",
+                values="Count",
+                template="plotly_dark"
             )
 
             insight_message = (
-                "Pie chart shows percentage distribution."
+                f"Pie chart showing category distribution "
+                f"of {selected_columns[0]}"
             )
 
-        # ------------------------------------------------
         # BOX PLOT
-        # ------------------------------------------------
 
         elif chart_type == "box":
 
-            if pd.api.types.is_numeric_dtype(df[column]):
+            fig = px.box(
+                df,
+                y=selected_columns[0],
+                template="plotly_dark"
+            )
 
-                fig = px.box(
+            insight_message = (
+                f"Box plot showing outliers in "
+                f"{selected_columns[0]}"
+            )
 
-                    df,
-
-                    y=column,
-
-                    color_discrete_sequence=["#38bdf8"]
-
-                )
-
-                fig.update_yaxes(
-                    title_text=column
-                )
-
-                insight_message = (
-                    "Box plot helps detect outliers."
-                )
-
-            else:
-
-                return (
-                    "Box plot requires numeric column."
-                )
-
-        # ------------------------------------------------
         # AREA CHART
-        # ------------------------------------------------
 
         elif chart_type == "area":
 
-            if pd.api.types.is_numeric_dtype(df[column]):
+            fig = px.area(
+                df,
+                y=selected_columns,
+                template="plotly_dark"
+            )
 
-                fig = px.area(
+            insight_message = (
+                "Area chart generated successfully."
+            )
 
-                    df.head(100),
-
-                    y=column
-
-                )
-
-                fig.update_xaxes(
-                    title_text="Index"
-                )
-
-                fig.update_yaxes(
-                    title_text=column
-                )
-
-                insight_message = (
-                    "Area chart shows cumulative trends."
-                )
-
-            else:
-
-                return (
-                    "Area chart requires numeric column."
-                )
-
-        # ------------------------------------------------
         # VIOLIN PLOT
-        # ------------------------------------------------
 
         elif chart_type == "violin":
 
-            if pd.api.types.is_numeric_dtype(df[column]):
+            fig = px.violin(
+                df,
+                y=selected_columns[0],
+                template="plotly_dark"
+            )
 
-                fig = px.violin(
+            insight_message = (
+                f"Violin plot created for "
+                f"{selected_columns[0]}"
+            )
 
-                    df,
-
-                    y=column,
-
-                    box=True
-
-                )
-
-                fig.update_yaxes(
-                    title_text=column
-                )
-
-                insight_message = (
-                    "Violin plot shows density distribution."
-                )
-
-            else:
-
-                return (
-                    "Violin plot requires numeric column."
-                )
-
-        # ------------------------------------------------
         # HEATMAP
-        # ------------------------------------------------
 
         elif chart_type == "heatmap":
 
-            numeric_df = df.select_dtypes(
-                include="number"
+            numeric_df = (
+                df[selected_columns]
+                .select_dtypes(include="number")
             )
 
-            if len(numeric_df.columns) >= 2:
+            corr = numeric_df.corr()
 
-                corr = numeric_df.corr()
+            fig = px.imshow(
+                corr,
+                text_auto=True,
+                template="plotly_dark"
+            )
 
-                fig = px.imshow(
-
-                    corr,
-
-                    text_auto=True,
-
-                    color_continuous_scale="Blues"
-
-                )
-
-                insight_message = (
-                    "Heatmap shows correlation between features."
-                )
-
-            else:
-
-                return (
-                    "Heatmap requires numeric columns."
-                )
+            insight_message = (
+                "Heatmap showing correlations "
+                "between numeric columns."
+            )
 
         else:
 
             return "Invalid chart type"
 
-        # ------------------------------------------------
-        # SAFETY CHECK
-        # ------------------------------------------------
-
-        if fig is None:
-
-            return "Chart generation failed."
-
-        # ------------------------------------------------
-        # PREMIUM UI
-        # ------------------------------------------------
+        # UPDATE LAYOUT
 
         fig.update_layout(
 
-            paper_bgcolor="#0b1020",
+            paper_bgcolor="#0f172a",
 
-            plot_bgcolor="#111827",
+            plot_bgcolor="#0f172a",
 
             font_color="white",
 
-            title_font_size=24,
-
-            height=650,
-
-            margin=dict(
-                l=40,
-                r=40,
-                t=60,
-                b=80
-            )
+            height=650
         )
 
-        fig.update_xaxes(
-
-            showgrid=True,
-
-            gridcolor="rgba(255,255,255,0.1)",
-
-            zeroline=False
-        )
-
-        fig.update_yaxes(
-
-            showgrid=True,
-
-            gridcolor="rgba(255,255,255,0.1)",
-
-            zeroline=False
-        )
-
-        # ------------------------------------------------
-        # HTML GRAPH
-        # ------------------------------------------------
-
-        graph_html = fig.to_html(
-
-            full_html=False,
-
-            config={
-
-                "scrollZoom": False,
-
-                "displayModeBar": True,
-
-                "responsive": True
-            }
-        )
-
-        preview_data = df.head(10).to_dict(
-            orient="records"
-        )
+        graph_html = fig.to_html(full_html=False)
 
         return render_template(
 
             "results.html",
+
+            graph_html=graph_html,
+
+            insight_message=insight_message,
 
             filename=filename,
 
@@ -723,37 +497,27 @@ def visualize():
 
             cols=df.shape[1],
 
-            columns=df.columns.tolist(),
+            columns=df.columns,
 
-            missing=int(
-                df.isnull().sum().sum()
-            ),
+            preview_data=df.head(10).to_dict(orient="records"),
 
-            duplicate_rows=int(
-                df.duplicated().sum()
+            missing=df.isnull().sum().sum(),
+
+            duplicate_rows=df.duplicated().sum(),
+
+            numeric_columns=len(
+                df.select_dtypes(include="number").columns
             ),
 
             dataset_size=round(
                 os.path.getsize(filepath) / 1024,
                 2
-            ),
-
-            numeric_columns=len(
-                df.select_dtypes(
-                    include="number"
-                ).columns
-            ),
-
-            preview_data=preview_data,
-
-            graph_html=graph_html,
-
-            insight_message=insight_message
+            )
         )
 
     except Exception as e:
 
-        return f"ERROR: {str(e)}"
+        return f"Visualization Error: {str(e)}"
 
 
 # ---------------------------------------------------
@@ -904,15 +668,14 @@ def register():
 @app.route("/login", methods=["GET", "POST"])
 def login():
 
+    error = None
+
     if request.method == "POST":
 
-        email = request.form["email"]
+        email = request.form.get("email")
+        password = request.form.get("password")
 
-        password = request.form["password"]
-
-        user = User.query.filter_by(
-            email=email
-        ).first()
+        user = User.query.filter_by(email=email).first()
 
         if user and bcrypt.check_password_hash(
             user.password,
@@ -923,12 +686,14 @@ def login():
 
             return redirect("/")
 
-        return "Invalid credentials"
+        else:
+
+            error = "Invalid email or password"
 
     return render_template(
-        "login.html"
+        "login.html",
+        error=error
     )
-
 # ---------------------------------------------------
 # LOGOUT
 # ---------------------------------------------------

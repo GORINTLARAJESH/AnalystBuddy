@@ -82,6 +82,13 @@
             color:#38bdf8;
             text-decoration:none;
         }
+        .error-message{
+
+            color:#ff4d4d;
+            text-align:center;
+            margin-bottom:20px;
+            font-weight:bold;
+        }
 
     </style>
 
@@ -112,6 +119,14 @@
             <button type="submit">
                 Login
             </button>
+            {% if error %}
+
+            <p class="error-message">
+                {{ error }}
+            </p>
+
+            {% endif %}
+            
 
         </form>
 
