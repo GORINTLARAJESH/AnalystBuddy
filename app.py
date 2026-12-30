@@ -1,27 +1,17 @@
 import os
+
 import pandas as pd
 import plotly.express as px
-
-from flask import (
-    Flask,
-    render_template,
-    request,
-    send_file,
-    redirect,
-    url_for
-)
-
-from flask_sqlalchemy import SQLAlchemy
+from flask import Flask, redirect, render_template, request, send_file
 from flask_bcrypt import Bcrypt
-
 from flask_login import (
     LoginManager,
     UserMixin,
+    login_required,
     login_user,
     logout_user,
-    login_required,
-    current_user
 )
+from flask_sqlalchemy import SQLAlchemy
 
 # ---------------------------------------------------
 # APP CONFIG
@@ -179,7 +169,7 @@ def analyze():
 
     except Exception as e:
 
-        return f"ERROR: {str(e)}"
+        return f"ERROR: {e!s}"
 
 
 # ---------------------------------------------------
@@ -281,7 +271,7 @@ def filter_data():
 
     except Exception as e:
 
-        return f"ERROR: {str(e)}"
+        return f"ERROR: {e!s}"
 
 
 # ---------------------------------------------------
@@ -349,8 +339,8 @@ def visualize():
             )
 
             insight_message = (
-                f"Line chart created using "
-                f"multiple columns."
+                "Line chart created using "
+                "multiple columns."
             )
 
         # SCATTER
@@ -517,7 +507,7 @@ def visualize():
 
     except Exception as e:
 
-        return f"Visualization Error: {str(e)}"
+        return f"Visualization Error: {e!s}"
 
 
 # ---------------------------------------------------
@@ -588,7 +578,7 @@ def reset_dashboard():
 
     except Exception as e:
 
-        return f"ERROR: {str(e)}"
+        return f"ERROR: {e!s}"
 
 
 # ---------------------------------------------------
@@ -629,7 +619,7 @@ def download_filtered(filename):
 
     except Exception as e:
 
-        return f"Download Error: {str(e)}"
+        return f"Download Error: {e!s}"
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
