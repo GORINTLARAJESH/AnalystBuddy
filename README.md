@@ -31,3 +31,7 @@ tests/ - Test suite
 instance/ - Instance-specific configuration files
 Summary:
 AnalystBuddy appears to be a full-stack web application that provides AI-powered data analysis capabilities, likely with SQL query assistance, database interaction, and interactive data visualization features. The project is still in early development with a foundational structure in place for scaling and feature additions.
+
+
+
+![AnalystBuddy CI](https://github.com/GORINTLARAJESH/AnalystBuddy/actions/workflows/ci.yml/badge.svg)
